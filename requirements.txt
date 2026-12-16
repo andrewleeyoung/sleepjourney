@@ -1,0 +1,8 @@
+# sleepjourney pipeline (CPU-side libraries; GPU work runs inside ComfyUI and Ollama)
+numpy>=2.0
+scipy>=1.13
+soundfile>=0.12
+pyyaml>=6.0
+requests>=2.32
+pillow>=10.4
+opencv-python>=4.10

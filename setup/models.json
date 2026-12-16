@@ -1,0 +1,104 @@
+{
+  "_comment": "Model manifest for sleepjourney setup. 'profile' core = always; quality = Wan 2.2 14B (GGUF, picked by RAM). 'gated' = accept the license on the model page first.",
+  "models": [
+    {
+      "name": "Stable Audio Open 1.0 (soundscape)",
+      "repo": "stabilityai/stable-audio-open-1.0",
+      "file": "model.safetensors",
+      "dest": "checkpoints/stable-audio-open-1.0.safetensors",
+      "approx_gb": 4.9,
+      "gated": true,
+      "profile": "core"
+    },
+    {
+      "name": "T5 base text encoder (for Stable Audio)",
+      "repo": "Comfy-Org/t5-base",
+      "file": "t5-base.safetensors",
+      "dest": "text_encoders/t5-base.safetensors",
+      "approx_gb": 0.9,
+      "gated": false,
+      "profile": "core"
+    },
+    {
+      "name": "FLUX.2 klein 4B fp8 (still images)",
+      "repo": "black-forest-labs/FLUX.2-klein-4b-fp8",
+      "file": "flux-2-klein-4b-fp8.safetensors",
+      "dest": "diffusion_models/flux-2-klein-4b-fp8.safetensors",
+      "approx_gb": 4.0,
+      "gated": true,
+      "profile": "core"
+    },
+    {
+      "name": "Qwen3 4B text encoder (for FLUX.2 klein)",
+      "repo": "Comfy-Org/flux2-klein-4B",
+      "file": "split_files/text_encoders/qwen_3_4b.safetensors",
+      "dest": "text_encoders/qwen_3_4b.safetensors",
+      "approx_gb": 8.0,
+      "gated": false,
+      "profile": "core"
+    },
+    {
+      "name": "FLUX.2 VAE",
+      "repo": "Comfy-Org/flux2-dev",
+      "file": "split_files/vae/flux2-vae.safetensors",
+      "dest": "vae/flux2-vae.safetensors",
+      "approx_gb": 0.3,
+      "gated": false,
+      "profile": "core"
+    },
+    {
+      "name": "Wan 2.2 TI2V 5B (fast video)",
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+      "dest": "diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+      "approx_gb": 10.0,
+      "gated": false,
+      "profile": "core"
+    },
+    {
+      "name": "UMT5 XXL fp8 text encoder (for Wan)",
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "dest": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "approx_gb": 6.7,
+      "gated": false,
+      "profile": "core"
+    },
+    {
+      "name": "Wan 2.2 VAE (for 5B)",
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/vae/wan2.2_vae.safetensors",
+      "dest": "vae/wan2.2_vae.safetensors",
+      "approx_gb": 1.4,
+      "gated": false,
+      "profile": "core"
+    },
+    {
+      "name": "Wan 2.1 VAE (for 14B)",
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/vae/wan_2.1_vae.safetensors",
+      "dest": "vae/wan_2.1_vae.safetensors",
+      "approx_gb": 0.25,
+      "gated": false,
+      "profile": "quality"
+    },
+    {
+      "name": "Wan 2.2 I2V 14B high-noise (GGUF)",
+      "repo": "QuantStack/Wan2.2-I2V-A14B-GGUF",
+      "file": "HighNoise/Wan2.2-I2V-A14B-HighNoise-{QUANT}.gguf",
+      "dest": "unet/Wan2.2-I2V-A14B-HighNoise-{QUANT}.gguf",
+      "approx_gb": 9.7,
+      "gated": false,
+      "profile": "quality"
+    },
+    {
+      "name": "Wan 2.2 I2V 14B low-noise (GGUF)",
+      "repo": "QuantStack/Wan2.2-I2V-A14B-GGUF",
+      "file": "LowNoise/Wan2.2-I2V-A14B-LowNoise-{QUANT}.gguf",
+      "dest": "unet/Wan2.2-I2V-A14B-LowNoise-{QUANT}.gguf",
+      "approx_gb": 9.7,
+      "gated": false,
+      "profile": "quality"
+    }
+  ]
+}
