@@ -6,3 +6,4 @@ pyyaml>=6.0
 requests>=2.32
 pillow>=10.4
 opencv-python>=4.10
+pyloudnorm>=0.1.1

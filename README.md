@@ -2,7 +2,7 @@
 
 Turns a prompt into a long-form sleep video (8 to 12 hours) with generated soundscapes, binaural tones and slowly evolving "journey" visuals. Everything runs locally on a Windows PC with an NVIDIA GPU; no subscriptions.
 
-**Status:** setup script ready. Next: proof of concept (a 2-minute flyover clip and a 2-minute soundscape), then the full journey pipeline.
+**Status:** setup script and proof of concept ready. Next: the full journey pipeline (8 to 12 hour renders).
 
 ## Requirements
 
@@ -34,6 +34,26 @@ setup.bat -CheckOnly                only rerun the health checks
 setup.bat -SkipQuality              skip the Wan 2.2 14B video models (about 20 GB)
 setup.bat -SkipSmokeTest            skip the ComfyUI and LLM generation tests
 ```
+
+## Proof of concept
+
+After setup passes, open a terminal in this folder and run:
+
+```
+sleepjourney.bat poc "Appalachian midnight flight over the Blue Ridge"
+```
+
+Options: `--segments "drizzle storm,deep foggy forest,rocky mountain pass"` (journey order), `--minutes 2`,
+`--speed 1.0` (camera pixels per frame; 1.0 crosses the screen in about a minute), `--seed 123`,
+`--carrier 200 --beat-start 10 --beat-end 3` (binaural), `--no-binaural`.
+
+What it does: plans the scene with the local LLM, generates sound stems with Stable Audio Open and makes
+each one loop seamlessly, paints one long continuous landscape strip with FLUX.2 klein (each tile extends the
+last), estimates depth for atmospheric haze, mixes the soundscape with binaural tones at about -27 LUFS, and
+renders a slow flyover with drifting cloud layers to AV1.
+
+Output goes to `<your folder>\renders\poc-<date-time>\`: `sleepjourney_poc.mp4`, `report.md` (timings and
+quality scores), the tiles and strip, the stems, and `soundscape.wav`.
 
 ## What setup installs
 
