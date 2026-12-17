@@ -53,7 +53,9 @@ function Add-Result($area, $status, $detail) {
 function Update-SessionPath {
     $machine = [Environment]::GetEnvironmentVariable('Path', 'Machine')
     $user    = [Environment]::GetEnvironmentVariable('Path', 'User')
-    $env:Path = "$machine;$user"
+    # winget's shim folder and Ollama's per-user folder are not always on PATH in a running session
+    $extra = @((Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links'), (Join-Path $env:LOCALAPPDATA 'Programs\Ollama'))
+    $env:Path = (@($machine, $user) + ($extra | Where-Object { Test-Path $_ })) -join ';'
 }
 
 function Test-Command($name) { return [bool](Get-Command $name -ErrorAction SilentlyContinue) }
@@ -109,13 +111,43 @@ function Test-Prerequisites {
     else { Add-Result 'Disk' 'FAIL' "$free GB free. Need at least 80 GB to install." }
 }
 
+function Find-7Zip {
+    # winget may install 7-Zip per-machine or per-user, and PATH is not always refreshed.
+    $candidates = @()
+    foreach ($base in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, (Join-Path $env:LOCALAPPDATA 'Programs'))) {
+        if ($base) { $candidates += (Join-Path $base '7-Zip\7z.exe') }
+    }
+    foreach ($key in 'HKLM:\SOFTWARE\7-Zip', 'HKCU:\SOFTWARE\7-Zip', 'HKLM:\SOFTWARE\WOW6432Node\7-Zip') {
+        try {
+            $p = (Get-ItemProperty -Path $key -ErrorAction Stop).Path
+            if ($p) { $candidates += (Join-Path $p '7z.exe') }
+        } catch { }
+    }
+    $cmd = Get-Command '7z.exe' -ErrorAction SilentlyContinue
+    if ($cmd) { $candidates += $cmd.Source }
+    $own = Join-Path $Script:RootPath 'downloads\7zr.exe'
+    $candidates += $own
+    foreach ($c in $candidates) { if ($c -and (Test-Path $c)) { return $c } }
+    return $null
+}
+
+function Get-7Zip {
+    $exe = Find-7Zip
+    if ($exe) { return $exe }
+    # Last resort: the official standalone console extractor (7zr.exe), which handles .7z archives.
+    $own = Join-Path $Script:RootPath 'downloads\7zr.exe'
+    Write-Host "    7-Zip not found after install; downloading the standalone extractor from 7-zip.org"
+    [void](Invoke-Download -Url 'https://www.7-zip.org/a/7zr.exe' -Dest $own -Headers @{})
+    return $own
+}
+
 function Install-BaseTools {
     Write-Step "Installing base tools with winget (7-Zip, Git, Python 3.12, FFmpeg, Ollama)"
     if (-not (Test-Command 'winget')) {
         throw "winget is not available. Install 'App Installer' from the Microsoft Store, then rerun."
     }
     $packages = @(
-        @{ Id = '7zip.7zip';          Check = { Test-Path "$env:ProgramFiles\7-Zip\7z.exe" } },
+        @{ Id = '7zip.7zip';          Check = { [bool](Find-7Zip) } },
         @{ Id = 'Git.Git';            Check = { Test-Command 'git' } },
         @{ Id = 'Python.Python.3.12'; Check = { (Test-Command 'py') -and ((& py -3.12 --version 2>$null) -match '3\.12') } },
         @{ Id = 'Gyan.FFmpeg';        Check = { Test-Command 'ffmpeg' } },
@@ -142,8 +174,11 @@ function Install-ComfyUI {
         New-Item -ItemType Directory -Force -Path (Split-Path $archive) | Out-Null
         [void](Invoke-Download -Url $ComfyUrl -Dest $archive -Headers @{})
         Write-Host "    extracting (a few minutes) ..."
-        & "$env:ProgramFiles\7-Zip\7z.exe" x $archive "-o$($Script:RootPath)" -y | Out-Null
-        if (-not (Test-Path $Script:ComfyPy)) { throw "ComfyUI extraction did not produce $Script:ComfyPy" }
+        $sevenZip = Get-7Zip
+        & $sevenZip x $archive "-o$($Script:RootPath)" -y | Out-Null
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Script:ComfyPy)) {
+            throw "ComfyUI extraction failed (7-Zip exit $LASTEXITCODE). Delete $archive and rerun if the download was incomplete."
+        }
         Write-Ok "ComfyUI extracted"
     }
     # Custom nodes: ComfyUI-Manager (maintenance) and ComfyUI-GGUF (14B video model loader)
@@ -366,6 +401,7 @@ function Write-Report {
 
 # ---------------------------------------------------------------- main
 Get-ChildItem -Path $RepoRoot -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
+Update-SessionPath
 
 $Script:RootPath = Select-Root
 if (-not $Script:RootPath) { throw 'No folder chosen.' }
