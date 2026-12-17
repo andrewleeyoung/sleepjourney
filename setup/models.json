@@ -12,8 +12,8 @@
     },
     {
       "name": "T5 base text encoder (for Stable Audio)",
-      "repo": "Comfy-Org/t5-base",
-      "file": "t5-base.safetensors",
+      "repo": "google-t5/t5-base",
+      "file": "model.safetensors",
       "dest": "text_encoders/t5-base.safetensors",
       "approx_gb": 0.9,
       "gated": false,
